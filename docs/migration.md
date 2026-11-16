@@ -32,6 +32,57 @@ After the update:
   documentation is not needed anymore. If the MODX core folder is located in the
   webroot, you need a rule for the core folder instead.
 
+### Custom chunks
+
+If you use your own copies of the `tplAjaxuploadScript` or
+`tplAjaxuploadUploadSection` chunks (in the `scriptTpl` or `uploadSectionTpl`
+properties of the AjaxUpload snippet), start again from the new default chunks
+and re-apply your changes. Otherwise make these changes by hand:
+
+**tplAjaxuploadScript**
+
+- The `fetch` URL has to end with `&action=fetch&url=` and the `load` URL with
+  `&action=load&ref=`. Otherwise adding files by URL and loading pre-filled
+  files does not work.
+- The `process`, `patch` and `fetch` endpoints are objects with an `onerror`
+  handler, and `labelFileProcessingError` and `labelFileLoadError` are
+  functions. They show the reason (*File of invalid type* or *File is too
+  large*), when the server rejects a file.
+- The FilePond labels are passed as one `[[+labels]]` object, so labels with
+  apostrophes don't break the script.
+- `maxFiles` is not passed to FilePond anymore. The `beforeAddFile`,
+  `onwarning` and `onremovefile` callbacks add the files that fit and show a
+  message for the others.
+- A submit handler on the form blocks the submission, while files are uploading.
+
+**tplAjaxuploadUploadSection**
+
+- The element `<div id="filepond-warning-[[+uid]]" class="filepond-warning"
+  role="alert" hidden></div>` shows the messages of the script.
+- The `[[!+fi.error.[[+uid]]]]` placeholder is wrapped in a `filepond-warning`
+  box, so the errors of the FormIt hooks are shown in red.
+
+Old custom chunks keep working for normal uploads, but without these
+improvements.
+
+### Changed behaviour
+
+- **ajaxuploadAllowOverwrite disabled:** If a file with the same filename exists
+  in the target folder, the form shows an error and the upload queue is kept.
+  Before, the uploaded file was silently dropped. See
+  [Set and retrieve the upload queue](usage.md#set-and-retrieve-the-upload-queue).
+- **Failed saves:** If a file can't be saved or an upload has expired, the form
+  shows an error and the upload queue is kept. See
+  [When saving fails](usage.md#when-saving-fails).
+- **Order of the hooks:** The AjaxUpload2Formit hook has to be the first
+  AjaxUpload hook in the `hooks` property of the FormIt call. The other
+  AjaxUpload hooks log an error, if they run before it. See
+  [Order of the hooks](usage.md#order-of-the-hooks).
+- **Denied file extensions:** A built-in list of denied file extensions is
+  always used. The `deniedExtensions` property and the
+  `ajaxupload.denied_extensions` system setting can only add extensions to it.
+  See [Denied file extensions](usage.md#denied-file-extensions).
+
 ## From 1.x to 2.x
 
 With version 2.x the javascript handling of the file upload has been changed

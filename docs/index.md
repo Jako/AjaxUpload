@@ -17,7 +17,7 @@ files can be attached to the FormIt mails and deleted after the form submission.
   web server, until the form is submitted. Then they are saved with their
   original filename (optionally sanitized) in the target folder.
 * FormIt hooks to prefill the upload queue, read the upload queue after form
-  submission, attach the uploaded files to FormIt mails and delete them afer
+  submission, attach the uploaded files to FormIt mails and delete them after
   the form submission.
 
 ### License

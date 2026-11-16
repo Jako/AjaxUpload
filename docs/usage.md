@@ -1,6 +1,6 @@
 ## How it works
 
-Ajaxupload creates an upload area for uploading multiple files in FormIt forms.
+AjaxUpload creates an upload area for uploading multiple files in FormIt forms.
 The uploaded files are stored in the AjaxUpload cache folder, that is not
 accessible by the web server, until the form is submitted. Then the
 AjaxUpload2Formit hook saves them with their original filename (optionally
@@ -30,7 +30,8 @@ The AjaxUpload snippet uses the following properties:
 |-------------------|----------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------|
 | acceptedFileTypes | Accepted file mime types for upload.                                                                                       | image/jpeg,image/gif,image/png,image/webp                  |
 | addCss            | Add the CSS at the end of the head.                                                                                        | 1 (Yes)                                                    |
-| addJscript        | Add the snippet javascript and the fileuploader script at the end of the body.                                             | 1 (Yes)                                                    |
+| addJscript        | Add the snippet javascript and the FilePond script at the end of the body.                                                 | 1 (Yes)                                                    |
+| debug             | Load the uncompressed scripts and styles, if AjaxUpload is loaded from a development installation outside of the MODX assets folder. | System setting `ajaxupload.debug`                          |
 | deniedExtensions  | Comma-separated list of denied file extensions. See [Denied file extensions](#denied-file-extensions).                     | System setting `ajaxupload.denied_extensions`              |
 | fieldformat       | The value of ajaxuploadFieldformat property used in the according FormIt snippet call.                                     | csv                                                        |
 | maxFiles          | Maximum count of files to upload. If more files are selected, the upload area adds only the files that fit and shows a message. The server checks the count only when the form is submitted (in the AjaxUpload2Formit hook). | 3                                                          |
@@ -39,9 +40,9 @@ The AjaxUpload snippet uses the following properties:
 | scriptTpl         | Name of a chunk that contains the Javascript code for the upload section.                                                  | tplAjaxuploadScript                                        |
 | showCredits       | Show the credits of pqina/FilePond javascript.                                                                             | 1 (Yes)                                                    |
 | targetMediasource | The value of ajaxuploadTargetMediasource property used in the according FormIt snippet call.                               | -                                                          |
-| uid               | Comma-separated list of unique upload queue ids.                                                                           | md5 of MODX 'site_url' setting and the current resource id |
+| uid               | Comma-separated list of unique upload queue ids.[^1]                                                                       | md5 of MODX 'site_url' setting and the current resource id |
 | uploadSectionTpl  | Name of a chunk that contains the HTML code for the upload section.                                                        | tplAjaxuploadUploadSection                                 |
-| value             | Comma-separated list of files in the upload queue. Supercedes the value that is retrieved with the Formit2AjaxUpload hook. | -                                                          |
+| value             | Comma-separated list of files in the upload queue. Supersedes the value that is retrieved with the Formit2AjaxUpload hook. | -                                                          |
 
 [^1]: The parameter uid has to be set different for each upload button on the site to separate multiple upload queues.
 
@@ -49,7 +50,7 @@ All text output of the snippet can be edited in the MODX lexicon in the namespac
 
 ## Set and retrieve the upload queue
 
-To set/retreive the uploaded files in the upload queue by FormIt, you have to
+To set/retrieve the uploaded files in the upload queue by FormIt, you have to
 use the FormIt hooks in the *FormIt snippet* call:
 
 ```html
@@ -79,14 +80,6 @@ The AjaxUpload2Formit and the Formit2AjaxUpload hooks use almost the same proper
 | ajaxuploadTarget            | Target path for the uploaded files. The folder should exist or be created and must be writable for PHP.                                     | -                                         |
 | ajaxuploadTargetMediasource | If not empty, The target path is prefixed with the media source base path. Otherwise the target path is prefixed with the MODX assets path. | -                                         |
 | ajaxuploadUid               | Comma-separated list of unique upload queue ids. Also the names of the fields used in the hooks.                                            | -                                         |
-
-!!! warning "Beware: Absolute path needed"
-
-     If the ajaxuploadTargetRelativePath property is used, the ajaxuploadTarget property has to contain an absolute path. i.e:
-     ```
-     &ajaxuploadTarget=`[[++base_path]]mycustompath/images`
-     &ajaxuploadTargetRelativePath=`[[++base_path]]mycustompath`
-     ```
 
 The AjaxUpload2Formit hook uses the following additional properties:
 
@@ -217,9 +210,10 @@ upload queues could already be saved, when the hook fails.
 
 The AjaxUploadRequired hook uses additional properties:
 
-| Property                  | Description                                        | Default                                   |
-|---------------------------|----------------------------------------------------|-------------------------------------------|
-| ajaxuploadRequiredMessage | The error message added, when no file is uploaded. | Lexicon entry `ajaxupload.uploadRequired` |
+| Property                  | Description                                                                                  | Default                                   |
+|---------------------------|----------------------------------------------------------------------------------------------|-------------------------------------------|
+| ajaxuploadRequiredMessage | The error message added, when no file is uploaded.                                           | Lexicon entry `ajaxupload.uploadRequired` |
+| ajaxuploadRequiredUid     | Comma-separated list of the upload queue ids (from `ajaxuploadUid`), that require an upload. | All upload queues in `ajaxuploadUid`      |
 
 ## Security
 
@@ -316,5 +310,5 @@ AjaxUpload uses the following system settings in the namespace `ajaxupload`:
 |--------------------------------|---------------------|----------------------------------------------------------------------------------------------------------------------------------------|--------------------------------|
 | ajaxupload.cache_expires       | Expire Time         | Expire Time of the AjaxUpload cache (in hours)                                                                                         | 4                              |
 | ajaxupload.cache_path          | Cache Path          | Path of the AjaxUpload cache with the not yet saved uploads. See [The cache folder](#the-cache-folder) for the placeholders and the recommended setup. | {core_path}cache/ajaxupload/   |
-| ajaxupload.debug               | Debug               | Log debug information in the MODX error log.                                                                                           | No                             |
+| ajaxupload.debug               | Debug               | Load the uncompressed scripts and styles in a development installation (see the `debug` property of the AjaxUpload snippet).           | No                             |
 | ajaxupload.uid_exclude_pattern | UID Exclude Pattern | Regular expression pattern that excludes not allowed characters in the UID.                                                            | /[^a-z0-9]/                    |
