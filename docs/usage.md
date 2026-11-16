@@ -228,13 +228,9 @@ never has to access this folder directly.
 
 The location of the cache folder is set with the `ajaxupload.cache_path` system
 setting. Since AjaxUpload 2.2.0 the default is `{core_path}cache/ajaxupload/`.
-Before, the cache folder was located in the web accessible folder
-`assets/components/ajaxupload/cache/`.
 
-The cache folder should **never be accessible by the web server**. Otherwise a
-file in the cache folder could be requested directly with its URL. That could
-show a not yet submitted upload to someone else or (in the worst case) execute a
-script that has bypassed the upload checks.
+The cache folder should **never be accessible by the web server**, so that a
+not yet submitted upload can't be requested directly with its URL.
 
 The `ajaxupload.cache_path` system setting can contain the placeholders
 `{core_path}`, `{base_path}` and `{assets_path}`. An absolute path (starting
@@ -279,28 +275,15 @@ an error (403 or 404) and must not show the file content.
 ### Denied file extensions
 
 AjaxUpload never accepts a file with a denied file extension, even if its MIME
-type is accepted by the `acceptedFileTypes` property. The file extensions are
-checked case-insensitive and trailing dots and whitespace in the filename are
-ignored, i.e. `image.PHP.` is denied.
+type is accepted by the `acceptedFileTypes` property. The denied file extensions
+are combined from:
 
-The denied file extensions are combined from:
-
-- **A built-in list**, that is always used: `php`, `pht`, `phtm`, `phtml`,
-  `phar`, `phpt`, `pgif`, `phps`, `php2` to `php7`, `php16`, `inc`, `asp`,
-  `aspx`, `cer`, `asa`, `pl`, `pm`, `cgi`, `lib`, `jsp`, `jspx`, `jsw`, `jsv`
-  and `jspf`.
+- **A built-in list** of script file extensions (i.e. `php`, `phtml`, `asp`,
+  `jsp` and `cgi`), that is always used.
 - **The `deniedExtensions` property** of the AjaxUpload snippet. If it is not
   set, the system setting `ajaxupload.denied_extensions` is used. The system
   setting is not created during the installation, you can create it, if you want
   to deny additional file extensions on the whole site.
-
-A filename with multiple extensions like `image.php.jpg` is also denied, if one
-of its inner extensions is the extension of a script file: `php`, `pht`, `phtm`,
-`phtml`, `phar`, `phpt`, `pgif`, `phps`, `php2` to `php7`, `php16`, `asp`,
-`aspx`, `jsp`, `jspx`, `jsw`, `jsv`, `jspf` or `cgi`. Some web server
-configurations (i.e. Apache with `AddHandler` for PHP) execute such a file as
-script. Other inner extensions are allowed, so that i.e. `report.inc.pdf` can be
-uploaded.
 
 ## System Settings
 

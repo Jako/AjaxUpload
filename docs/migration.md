@@ -2,9 +2,8 @@
 
 ### Cache folder
 
-With version 2.2.0 the AjaxUpload cache folder has been moved out of the web
-accessible assets folder. The location is set with the new system setting
-`ajaxupload.cache_path`:
+With version 2.2.0 the AjaxUpload cache folder has been moved into the MODX core
+folder. The location is set with the new system setting `ajaxupload.cache_path`:
 
 | Version | Cache folder                              |
 |---------|-------------------------------------------|
@@ -28,9 +27,9 @@ After the update:
 - Make sure that the new cache folder is not accessible by the web server. See
   [The cache folder](usage.md#the-cache-folder) for the recommended setup, the
   protection rules for Apache and nginx and how to check the protection.
-- The nginx rule for `/assets/components/ajaxupload/cache` from the previous
-  documentation is not needed anymore. If the MODX core folder is located in the
-  webroot, you need a rule for the core folder instead.
+- If the MODX core folder is located in the webroot and you use nginx, you need
+  a rule for the core folder. The rule for `/assets/components/ajaxupload/cache`
+  from the previous documentation can be removed.
 
 ### Custom chunks
 
@@ -80,8 +79,8 @@ improvements.
   [Order of the hooks](usage.md#order-of-the-hooks).
 - **Denied file extensions:** A built-in list of denied file extensions is
   always used. The `deniedExtensions` property and the
-  `ajaxupload.denied_extensions` system setting can only add extensions to it.
-  See [Denied file extensions](usage.md#denied-file-extensions).
+  `ajaxupload.denied_extensions` system setting add extensions to it. See
+  [Denied file extensions](usage.md#denied-file-extensions).
 
 ## From 1.x to 2.x
 
