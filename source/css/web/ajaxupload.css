@@ -1,10 +1,3 @@
-/* AjaxUpload */
-/*!
- * FilePond 4.32.12
- * Licensed under MIT, https://opensource.org/licenses/MIT/
- * Please visit https://pqina.nl/filepond/ for details.
- */
-/* eslint-disable */
 .filepond--assistant {
   position: absolute;
   overflow: hidden;
@@ -17,20 +10,15 @@
   white-space: nowrap;
 }
 
-/* Hard to override styles */
 .filepond--browser.filepond--browser {
-  /* is positioned absolute so it is focusable for form validation errors */
-  position: absolute;
+    position: absolute;
   margin: 0;
   padding: 0;
-  /* is positioned ~behind drop label */
-  left: 1em;
+    left: 1em;
   top: 1.75em;
   width: calc(100% - 2em);
-  /* hide visually */
-  opacity: 0;
-  font-size: 0; /* removes text cursor in Internet Explorer 11 */
-}
+    opacity: 0;
+  font-size: 0; }
 
 .filepond--data {
   position: absolute;
@@ -52,12 +40,9 @@
   bottom: 0;
   overflow: hidden;
   opacity: 0.1;
-  /* can't interact with this element */
-  pointer-events: none;
-  /* inherit border radius from parent (needed for drip-blob cut of) */
-  border-radius: 0.5em;
-  /* this seems to prevent Chrome from redrawing this layer constantly */
-  background: rgba(0, 0, 0, 0.01);
+    pointer-events: none;
+    border-radius: 0.5em;
+    background: rgba(0, 0, 0, 0.01);
 }
 
 .filepond--drip-blob {
@@ -71,8 +56,7 @@
   margin-top: -4em;
   background: #292625;
   border-radius: 50%;
-  /* will be animated */
-  will-change: transform, opacity;
+    will-change: transform, opacity;
 }
 
 .filepond--drop-label {
@@ -82,26 +66,20 @@
   top: 0;
   margin: 0;
   color: #4f4f4f;
-  /* center contents */
-  display: flex;
+    display: flex;
   justify-content: center;
   align-items: center;
-  /* fixes IE11 centering problems (is overruled by label min-height) */
-  height: 0px;
-  /* dont allow selection */
-  -webkit-user-select: none;
+    height: 0px;
+    -webkit-user-select: none;
   -moz-user-select: none;
   user-select: none;
-  /* will be animated */
-  will-change: transform, opacity;
+    will-change: transform, opacity;
 }
 
-/* Hard to override styles on purpose */
 .filepond--drop-label.filepond--drop-label label {
   display: block;
   margin: 0;
-  padding: 0.5em; /* use padding instead of margin so click area is not impacted */
-}
+  padding: 0.5em; }
 
 .filepond--drop-label label {
   cursor: default;
@@ -123,7 +101,6 @@
   opacity: 0.5;
 }
 
-/* Hard to override styles */
 .filepond--file-action-button.filepond--file-action-button {
   font-size: 1em;
   width: 1.625em;
@@ -135,8 +112,7 @@
   border: none;
   outline: none;
   will-change: transform, opacity;
-  /* hidden label */
-}
+  }
 
 .filepond--file-action-button.filepond--file-action-button span {
   position: absolute;
@@ -151,8 +127,7 @@
 }
 
 .filepond--file-action-button.filepond--file-action-button {
-  /* scale SVG to fill button */
-}
+  }
 
 .filepond--file-action-button.filepond--file-action-button svg {
   width: 100%;
@@ -160,8 +135,7 @@
 }
 
 .filepond--file-action-button.filepond--file-action-button {
-  /* bigger touch area */
-}
+  }
 
 .filepond--file-action-button.filepond--file-action-button::after {
   position: absolute;
@@ -172,21 +146,13 @@
   content: "";
 }
 
-/* Soft styles */
 .filepond--file-action-button {
-  /* use default arrow cursor */
-  cursor: auto;
-  /* reset default button styles */
-  color: #fff;
-  /* set default look n feel */
-  border-radius: 50%;
+    cursor: auto;
+    color: #fff;
+    border-radius: 50%;
   background-color: rgba(0, 0, 0, 0.5);
   background-image: none;
-  /* we animate box shadow on focus */
-  /* it's only slightly slower than animating */
-  /* a pseudo-element with transforms and renders */
-  /* a lot better on chrome */
-  box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+          box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
   transition: box-shadow 0.25s ease-in;
 }
 
@@ -204,7 +170,6 @@
   display: none;
 }
 
-/* edit button */
 .filepond--action-edit-item.filepond--action-edit-item {
   width: 2em;
   height: 2em;
@@ -250,29 +215,24 @@
   flex: 1;
   margin: 0 0.5em 0 0;
   min-width: 0;
-  /* will be animated */
-  will-change: transform, opacity;
-  /* can't do anything with this info */
-  pointer-events: none;
+    will-change: transform, opacity;
+    pointer-events: none;
   -webkit-user-select: none;
   -moz-user-select: none;
   user-select: none;
-  /* no margins on children */
-}
+  }
 
 .filepond--file-info * {
   margin: 0;
 }
 
 .filepond--file-info {
-  /* we don't want to have these overrules so these selectors are a bit more specific */
-}
+  }
 
 .filepond--file-info .filepond--file-info-main {
   font-size: 0.75em;
   line-height: 1.2;
-  /* we want ellipsis if this bar gets too wide */
-  text-overflow: ellipsis;
+    text-overflow: ellipsis;
   overflow: hidden;
   white-space: nowrap;
   width: 100%;
@@ -299,15 +259,12 @@
   margin: 0;
   min-width: 2.25em;
   text-align: right;
-  /* will be animated */
-  will-change: transform, opacity;
-  /* can't do anything with this info */
-  pointer-events: none;
+    will-change: transform, opacity;
+    pointer-events: none;
   -webkit-user-select: none;
   -moz-user-select: none;
   user-select: none;
-  /* no margins on children */
-}
+  }
 
 .filepond--file-status * {
   margin: 0;
@@ -315,8 +272,7 @@
 }
 
 .filepond--file-status {
-  /* font sizes */
-}
+  }
 
 .filepond--file-status .filepond--file-status-main {
   font-size: 0.75em;
@@ -329,15 +285,13 @@
   transition: opacity 0.25s ease-in-out;
 }
 
-/* Hard to override styles */
 .filepond--file-wrapper.filepond--file-wrapper {
   border: none;
   margin: 0;
   padding: 0;
   min-width: 0;
   height: 100%;
-  /* hide legend for visual users */
-}
+  }
 
 .filepond--file-wrapper.filepond--file-wrapper > legend {
   position: absolute;
@@ -359,8 +313,7 @@
   padding: 0.5625em 0.5625em;
   color: #fff;
   border-radius: 0.5em;
-  /* control positions */
-}
+  }
 
 .filepond--file .filepond--file-status {
   margin-left: auto;
@@ -382,8 +335,7 @@
 }
 
 .filepond--file {
-  /* .filepond--file-action-button */
-}
+  }
 
 .filepond--file [data-align*=left] {
   left: 0.5625em;
@@ -394,8 +346,7 @@
 }
 
 .filepond--file [data-align*=center] {
-  left: calc(50% - 0.8125em); /* .8125 is half of button width */
-}
+  left: calc(50% - 0.8125em); }
 
 .filepond--file [data-align*=bottom] {
   bottom: 1.125em;
@@ -417,7 +368,6 @@
   margin-left: 0.1875em;
 }
 
-/* make sure text does not overlap */
 [data-filepond-item-state=cancelled] .filepond--file-info,
 [data-filepond-item-state*=invalid] .filepond--file-info,
 [data-filepond-item-state*=error] .filepond--file-info {
@@ -441,16 +391,14 @@
 }
 
 [data-filepond-item-state=processing-complete] {
-  /* busy state */
-}
+  }
 
 [data-filepond-item-state=processing-complete] .filepond--action-revert-item-processing svg {
   animation: fall 0.5s 0.125s linear both;
 }
 
 [data-filepond-item-state=processing-complete] {
-  /* hide details by default, only show when can revert */
-}
+  }
 
 [data-filepond-item-state=processing-complete] .filepond--file-status-sub {
   opacity: 0.5;
@@ -468,8 +416,6 @@
   opacity: 0.5;
 }
 
-/* file state can be invalid or error, both are visually similar but */
-/* having them as separate states might be useful */
 [data-filepond-item-state*=invalid] .filepond--panel,
 [data-filepond-item-state*=invalid] .filepond--file-wrapper,
 [data-filepond-item-state*=error] .filepond--panel,
@@ -477,14 +423,10 @@
   animation: shake 0.65s linear both;
 }
 
-/* spins progress indicator when file is marked as busy */
 [data-filepond-item-state*=busy] .filepond--progress-indicator svg {
   animation: spin 1s linear infinite;
 }
 
-/**
- * States
- */
 @keyframes spin {
   0% {
     transform: rotateZ(0deg);
@@ -523,12 +465,10 @@
     animation-timing-function: ease-out;
   }
 }
-/* ignore all other interaction elements while dragging a file */
 .filepond--hopper[data-hopper-state=drag-over] > * {
   pointer-events: none;
 }
 
-/* capture all hit tests using a hidden layer, this speeds up the event flow */
 .filepond--hopper[data-hopper-state=drag-over]::after {
   content: "";
   position: absolute;
@@ -565,21 +505,18 @@
   margin: 0.25em;
   will-change: transform, opacity;
   touch-action: auto;
-  /* item children order */
-}
+  }
 
 .filepond--item > .filepond--panel {
   z-index: -1;
 }
 
-/* has a slight shadow */
 .filepond--item > .filepond--panel .filepond--panel-bottom {
   box-shadow: 0 0.0625em 0.125em -0.0625em rgba(0, 0, 0, 0.25);
 }
 
 .filepond--item {
-  /* drag related */
-}
+  }
 
 .filepond--item > .filepond--file-wrapper,
 .filepond--item > .filepond--panel {
@@ -607,7 +544,6 @@
   z-index: 2;
 }
 
-/* states */
 .filepond--item-panel {
   background-color: #64605e;
 }
@@ -621,13 +557,11 @@
   background-color: #c44e47;
 }
 
-/* style of item panel */
 .filepond--item-panel {
   border-radius: 0.5em;
   transition: background-color 0.25s;
 }
 
-/* normal mode */
 .filepond--list-scroller {
   position: absolute;
   top: 0;
@@ -637,7 +571,6 @@
   will-change: transform;
 }
 
-/* scroll mode */
 .filepond--list-scroller[data-state=overflow] .filepond--list {
   bottom: 0;
   right: 0;
@@ -651,7 +584,6 @@
   mask: linear-gradient(to bottom, #000 calc(100% - 0.5em), transparent 100%);
 }
 
-/* style scrollbar */
 .filepond--list-scroller::-webkit-scrollbar {
   background: transparent;
 }
@@ -671,18 +603,15 @@
   background-clip: content-box;
 }
 
-/* hard to overide styles on purpose */
 .filepond--list.filepond--list {
   position: absolute;
   top: 0;
   margin: 0;
   padding: 0;
   list-style-type: none;
-  /* prevents endless paint calls on filepond--list-scroller */
-  will-change: transform;
+    will-change: transform;
 }
 
-/* used for padding so allowed to be restyled */
 .filepond--list {
   left: 0.75em;
   right: 0.75em;
@@ -717,8 +646,7 @@
 
 .filepond--root[data-style-panel-layout~=circle],
 .filepond--root[data-style-panel-layout~=integrated] {
-  /* we're only loading one item, this makes the intro animation a bit nicer */
-}
+  }
 
 .filepond--root[data-style-panel-layout~=circle] .filepond--item-panel,
 .filepond--root[data-style-panel-layout~=integrated] .filepond--item-panel {
@@ -769,8 +697,7 @@
 }
 
 .filepond--root[data-style-panel-layout~=circle] {
-  /* circle cuts of this info, so best to hide it */
-}
+  }
 
 .filepond--root[data-style-panel-layout~=circle] .filepond--file-info {
   display: none;
@@ -785,7 +712,6 @@
   visibility: visible !important;
 }
 
-/* dirfty way to fix circular overflow issue on safari 11+ */
 @media not all and (min-resolution: 0.001dpcm) {
   @supports (-webkit-appearance: none) and (stroke-color: transparent) {
     .filepond--root[data-style-panel-layout~=circle] {
@@ -804,10 +730,8 @@
   top: 0;
   right: 0;
   margin: 0;
-  /* defaults to 100% height (fixed height mode) this fixes problem with panel height in IE11 */
-  height: 100% !important;
-  /* no interaction possible with panel */
-  pointer-events: none;
+    height: 100% !important;
+    pointer-events: none;
 }
 
 .filepond-panel:not([data-scalable=false]) {
@@ -819,12 +743,8 @@
 }
 
 .filepond--panel[data-scalable=true] {
-  /* this seems to fix Chrome performance issues */
-  /* - when box-shadow is enabled */
-  /* - when multiple ponds are active on the same page */
-  transform-style: preserve-3d;
-  /* prevent borders and backgrounds */
-  background-color: transparent !important;
+        transform-style: preserve-3d;
+    background-color: transparent !important;
   border: none !important;
 }
 
@@ -848,8 +768,7 @@
   border-bottom-left-radius: 0 !important;
   border-bottom-right-radius: 0 !important;
   border-bottom: none !important;
-  /* fixes tiny transparant line between top and center panel */
-}
+  }
 
 .filepond--panel-top::after {
   content: "";
@@ -873,8 +792,7 @@
   border-top-left-radius: 0 !important;
   border-top-right-radius: 0 !important;
   border-top: none !important;
-  /* fixes tiny transparant line between bottom and center of panel */
-}
+  }
 
 .filepond--panel-bottom::before {
   content: "";
@@ -887,14 +805,11 @@
 }
 
 .filepond--panel-center {
-  /* the center panel is scaled using scale3d to fit the correct height */
-  /* we use 100px instead of 1px as scaling 1px to a huge height is really laggy on chrome */
-  height: 100px !important;
+      height: 100px !important;
   border-top: none !important;
   border-bottom: none !important;
   border-radius: 0 !important;
-  /* hide if not transformed, prevents a little flash when the panel is at 100px height while attached for first time */
-}
+  }
 
 .filepond--panel-center:not([style]) {
   visibility: hidden;
@@ -905,20 +820,16 @@
   width: 1.25em;
   height: 1.25em;
   color: #fff;
-  /* can't have margins */
-  margin: 0;
-  /* no interaction possible with progress indicator */
-  pointer-events: none;
-  /* will be animated */
-  will-change: transform, opacity;
+    margin: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
 }
 
 .filepond--progress-indicator svg {
   width: 100%;
   height: 100%;
   vertical-align: top;
-  transform-box: fill-box; /* should center the animation correctly when zoomed in */
-}
+  transform-box: fill-box; }
 
 .filepond--progress-indicator path {
   fill: none;
@@ -946,29 +857,18 @@
 }
 
 .filepond--root {
-  /* layout*/
-  box-sizing: border-box;
+    box-sizing: border-box;
   position: relative;
   margin-bottom: 1em;
-  /* base font size for whole component */
-  font-size: 1rem;
-  /* base line height */
-  line-height: normal;
-  /* up uses default system font family */
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
-  /* will increase font weight a bit on Safari */
-  font-weight: 450;
-  /* default text alignment */
-  text-align: left;
-  /* better text rendering on Safari */
-  text-rendering: optimizeLegibility;
-  /* text direction is ltr for now */
-  direction: ltr;
-  /* optimize rendering */
-  /* https://developer.mozilla.org/en-US/docs/Web/CSS/contain */
-  contain: layout style size;
-  /* correct box sizing, line-height and positioning on child elements */
-}
+    font-size: 1rem;
+    line-height: normal;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+    font-weight: 450;
+    text-align: left;
+    text-rendering: optimizeLegibility;
+    direction: ltr;
+      contain: layout style size;
+  }
 
 .filepond--root * {
   box-sizing: inherit;
@@ -980,8 +880,7 @@
 }
 
 .filepond--root {
-  /* block everything */
-}
+  }
 
 .filepond--root[data-disabled] {
   pointer-events: none;
@@ -995,9 +894,6 @@
   pointer-events: none;
 }
 
-/**
- * Root element children layout
- */
 .filepond--root .filepond--drop-label {
   min-height: 4.75em;
 }
@@ -1025,12 +921,6 @@
   margin-top: 14px;
 }
 
-/*!
- * FilePondPluginImagePreview 4.6.12
- * Licensed under MIT, https://opensource.org/licenses/MIT/
- * Please visit https://pqina.nl/filepond/ for details.
- */
-/* eslint-disable */
 .filepond--image-preview-markup {
   position: absolute;
   left: 0;
@@ -1080,29 +970,24 @@
   color: rgba(196, 78, 71, 1);
 }
 
-/* disable for Safari as mix-blend-mode causes the overflow:hidden of the parent container to not work */
 @supports (-webkit-marquee-repetition: infinite) and ((-o-object-fit: fill) or (object-fit: fill)) {
   .filepond--image-preview-overlay-idle {
     mix-blend-mode: normal;
   }
 }
 .filepond--image-preview-wrapper {
-  /* no interaction */
-  -webkit-user-select: none;
+    -webkit-user-select: none;
   -moz-user-select: none;
   user-select: none;
-  /* have preview fill up all available space */
-  position: absolute;
+    position: absolute;
   left: 0;
   top: 0;
   right: 0;
   height: 100%;
   margin: 0;
-  /* radius is .05em less to prevent the panel background color from shining through */
-  border-radius: 0.45em;
+    border-radius: 0.45em;
   overflow: hidden;
-  /* this seems to prevent Chrome from redrawing this layer constantly */
-  background: rgba(0, 0, 0, 0.01);
+    background: rgba(0, 0, 0, 0.01);
 }
 
 .filepond--image-preview {
@@ -1110,22 +995,19 @@
   left: 0;
   top: 0;
   z-index: 1;
-  display: flex; /* this aligns the graphic vertically if the panel is higher than the image */
-  align-items: center;
+  display: flex;   align-items: center;
   height: 100%;
   width: 100%;
   pointer-events: none;
   background: #222;
-  /* will be animated */
-  will-change: transform, opacity;
+    will-change: transform, opacity;
 }
 
 .filepond--image-clip {
   position: relative;
   overflow: hidden;
   margin: 0 auto;
-  /* transparency indicator (currently only supports grid or basic color) */
-}
+  }
 
 .filepond--image-clip[data-transparency-indicator=grid] img,
 .filepond--image-clip[data-transparency-indicator=grid] canvas {
@@ -1184,4 +1066,18 @@
   margin-top: 0;
   margin-bottom: 0.1875em;
   margin-left: 0.1875em;
+}
+
+.filepond-warning {
+    margin: -0.5em 0 1em;
+  padding: 0.5em 1em;
+  border-radius: 0.5em;
+    background-color: #c44e47;
+  color: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.filepond-warning[hidden] {
+  display: none;
 }

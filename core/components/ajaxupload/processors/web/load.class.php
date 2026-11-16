@@ -16,11 +16,19 @@ class AjaxUploadLoadProcessor extends FilePondProcessor
         // Check the ref
         $ref = $this->getProperty('ref');
         if (empty($ref)) {
-            return $this->filePondFailure();
+            $this->filePondFailure();
         }
 
-        // Set the file path
-        $path = UPLOAD_DIR . DIRECTORY_SEPARATOR . FilePond::restrict_filename($ref);
+        // Get and validate the file path for directory traversal
+        $baseDir = realpath(UPLOAD_DIR);
+        if ($baseDir === false) {
+            $this->filePondFailure();
+        }
+        $baseDir = rtrim($baseDir, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+        $path = realpath($baseDir . FilePond::restrict_filename($ref));
+        if ($path === false || strpos($path, $baseDir) !== 0 || !is_file($path)) {
+            $this->filePondFailure('', 404);
+        }
 
         // Return file
         FilePond::echo_file($path);

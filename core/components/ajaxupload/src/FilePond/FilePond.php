@@ -9,10 +9,21 @@ use TreehillStudio\AjaxUpload\FilePond\Helper\Transfer;
 class FilePond
 {
     /**
+     * The name of the variants subfolder inside a transfer folder
+     */
+    const TRANSFER_VARIANTS_DIR = 'variants';
+
+    /**
      * @param string $url
+     * @param string|null $resolveRule Optional "host:port:ip" pin, so this final download
+     *   reuses the already-validated IP instead of doing its own, separate DNS lookup
+     * @param int $maxFileSize Maximum download size in bytes, 0 for no limit. A larger download is aborted
+     *   and an array with the error 413 is returned.
+     * @param string $userAgent The User-Agent header of the request. Some servers (i.e. Wikimedia) reject requests
+     *   without it, cURL does not send one by default.
      * @return array|false
      */
-    public static function fetch(string $url)
+    public static function fetch(string $url, ?string $resolveRule = null, int $maxFileSize = 0, string $userAgent = '')
     {
         try {
             // Create temp file
@@ -21,18 +32,39 @@ class FilePond
             // Go!
             $ch = curl_init(str_replace(' ', '%20', $url));
             curl_setopt($ch, CURLOPT_FILE, $out);
-            curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+            curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false); // the redirect chain has to be checked outside
             curl_setopt($ch, CURLOPT_TIMEOUT, 50);
+            if ($userAgent !== '') {
+                curl_setopt($ch, CURLOPT_USERAGENT, $userAgent);
+            }
+            if ($resolveRule) {
+                curl_setopt($ch, CURLOPT_RESOLVE, [$resolveRule]);
+            }
+            if ($maxFileSize > 0) {
+                // Abort early, if the server sends a larger Content-Length
+                curl_setopt($ch, CURLOPT_MAXFILESIZE, $maxFileSize);
+                // Abort during the download, if the server sends no or a wrong Content-Length
+                curl_setopt($ch, CURLOPT_NOPROGRESS, false);
+                curl_setopt($ch, CURLOPT_PROGRESSFUNCTION, function ($ch, $downloadSize, $downloaded) use ($maxFileSize) {
+                    return ($downloaded > $maxFileSize) ? 1 : 0;
+                });
+            }
 
             if (!curl_exec($ch)) {
-                throw new Exception(curl_error($ch), curl_errno($ch));
+                $errno = curl_errno($ch);
+                if (in_array($errno, [CURLE_FILESIZE_EXCEEDED, CURLE_ABORTED_BY_CALLBACK], true)) {
+                    unset($ch); // curl_close() is deprecated since PHP 8.5
+                    fclose($out);
+                    return ['error' => 413];
+                }
+                throw new Exception(curl_error($ch), $errno);
             }
 
             $type = curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
             $length = curl_getinfo($ch, CURLINFO_CONTENT_LENGTH_DOWNLOAD);
             $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 
-            curl_close($ch);
+            unset($ch); // curl_close() is deprecated since PHP 8.5
 
             return [
                 'tmp_name' => stream_get_meta_data($out)['uri'],
@@ -53,10 +85,22 @@ class FilePond
      */
     public static function sanitize_filename(string $filename): string
     {
-        $info = pathinfo($filename);
-        $name = self::sanitize_filename_part($info['filename']);
-        $extension = self::sanitize_filename_part($info['extension']);
-        return (strlen($name) > 0 ? $name : '_') . '.' . $extension;
+        $info = pathinfo(self::trim_filename($filename));
+        $name = self::sanitize_filename_part($info['filename'] ?? '');
+        $extension = self::sanitize_filename_part($info['extension'] ?? '');
+        return self::trim_filename((strlen($name) > 0 ? $name : '_') . (strlen($extension) > 0 ? '.' . $extension : '')) ?: '_';
+    }
+
+    /**
+     * Remove trailing dots and whitespace from a filename. Windows removes them anyway, so that i.e. "image.php."
+     * would become "image.php" and the real file extension would be hidden from an extension check.
+     *
+     * @param string $filename
+     * @return string
+     */
+    public static function trim_filename(string $filename): string
+    {
+        return rtrim($filename, ". \t\n\r\0\x0B");
     }
 
     /**
@@ -74,10 +118,11 @@ class FilePond
      */
     public static function restrict_filename(string $filename): string
     {
-        $info = pathinfo($filename);
-        $name = self::restrict_filename_part($info['filename']);
-        $extension = self::restrict_filename_part($info['extension']);
-        return (strlen($name) > 0 ? $name : '_') . '.' . $extension;
+        $info = pathinfo(self::trim_filename($filename));
+        $name = self::restrict_filename_part($info['filename'] ?? '');
+        $extension = self::restrict_filename_part($info['extension'] ?? '');
+        // Trim again, the removed characters could leave trailing dots or whitespace, i.e. "image.php .%"
+        return self::trim_filename((strlen($name) > 0 ? $name : '_') . (strlen($extension) > 0 ? '.' . $extension : '')) ?: '_';
     }
 
     /**
@@ -98,8 +143,13 @@ class FilePond
         if (!is_dir($path)) {
             return;
         }
-        $files = glob($path . DIRECTORY_SEPARATOR . '{.,}*', GLOB_BRACE);
-        @array_map('unlink', $files);
+        // scandir instead of glob with GLOB_BRACE, that is not available on all systems (i.e. Alpine Linux)
+        foreach (array_diff(scandir($path) ?: [], ['.', '..']) as $file) {
+            $file = $path . DIRECTORY_SEPARATOR . $file;
+            if (is_file($file) || is_link($file)) {
+                @unlink($file);
+            }
+        }
         @rmdir($path);
     }
 
@@ -111,9 +161,11 @@ class FilePond
     public static function remove_transfer_directory(string $path, string $id)
     {
         // Don't remove anything if the transfer id is not valid (just a security precaution)
-        if (!self::is_valid_transfer_id($id)) return;
+        if (!self::is_valid_transfer_id($id)) {
+            return;
+        }
 
-        self::remove_directory($path . DIRECTORY_SEPARATOR . $id . DIRECTORY_SEPARATOR . VARIANTS_DIR);
+        self::remove_directory($path . DIRECTORY_SEPARATOR . $id . DIRECTORY_SEPARATOR . self::TRANSFER_VARIANTS_DIR);
         self::remove_directory($path . DIRECTORY_SEPARATOR . $id);
     }
 
@@ -193,21 +245,61 @@ Options -ExecCGI -Indexes';
         // Something went wrong while reading the file
         if (!$file) {
             http_response_code(500);
+            return;
+        }
+
+        $content = $file['content'] ?? self::read_file_contents($file['tmp_name'] ?? '');
+        if ($content === false) {
+            http_response_code(500);
+            return;
         }
 
         // Allow to read Content Disposition (so we can read the file name on the client side)
         header('Access-Control-Expose-Headers: Content-Disposition, Content-Length, X-Content-Transfer-Id');
-        header('Content-Type: ' . $file['type']);
-        header('Content-Length: ' . $file['length']);
-        header('Content-Disposition: inline; filename="' . $file['name'] . '"');
+        // The file is served from the site domain. Never use a content type sent by a remote server or the client,
+        // never let the browser sniff or render the content (i.e. HTML or SVG) to prevent cross-site scripting.
+        header('Content-Type: ' . self::detect_mime_type($content));
+        header('Content-Length: ' . strlen($content));
+        header('Content-Disposition: ' . self::content_disposition(self::restrict_filename($file['name'] ?? 'file')));
+        header('X-Content-Type-Options: nosniff');
+        header('Content-Security-Policy: default-src \'none\'; sandbox');
 
-        $content = $file['content'] ?? self::read_file_contents($file['tmp_name']);
-        if ($content !== false) {
-            echo $content;
-        } else {
-            http_response_code(500);
-            echo '';
+        echo $content;
+    }
+
+    /**
+     * Create the Content-Disposition header value. A filename with non-ASCII characters (i.e. Größe.jpg) is sent
+     * additionally as UTF-8 encoded filename* parameter (RFC 5987), because the header is read as ISO-8859-1 by the
+     * browser. FilePond prefers the filename* parameter and decodes it with decodeURI.
+     *
+     * @param string $filename A filename restricted with FilePond::restrict_filename
+     * @return string
+     */
+    public static function content_disposition(string $filename): string
+    {
+        if (!preg_match('/[^\x20-\x7E]/', $filename)) {
+            return 'attachment; filename="' . $filename . '"';
         }
+        // ASCII fallback for clients that don't support the filename* parameter
+        $fallback = preg_replace('/[^\x20-\x7E]+/', '_', $filename);
+        // Encode only non-ASCII characters, control characters, space and %, so that decodeURI restores the filename
+        $encoded = preg_replace_callback('/[^\x21-\x24\x26-\x7E]/', function ($matches) {
+            return rawurlencode($matches[0]);
+        }, $filename);
+        return 'attachment; filename="' . $fallback . '"; filename*=UTF-8\'\'' . $encoded;
+    }
+
+    /**
+     * Detect the MIME type of the file content
+     *
+     * @param string $content
+     * @return string
+     */
+    public static function detect_mime_type(string $content): string
+    {
+        $finfo = new \finfo(FILEINFO_MIME_TYPE);
+        $type = $finfo->buffer($content);
+        return (is_string($type) && $type !== '') ? $type : 'application/octet-stream';
     }
 
     /**
@@ -228,11 +320,10 @@ Options -ExecCGI -Indexes';
      */
     public static function read_file(string $filename)
     {
-        $handle = fopen($filename, 'r');
-        if (!$handle) return false;
-        $content = fread($handle, filesize($filename));
-        fclose($handle);
-        if (!$content) return false;
+        if (!is_file($filename) || !is_readable($filename)) return false;
+        // file_get_contents also works with empty files (fread with length 0 throws a ValueError)
+        $content = file_get_contents($filename);
+        if ($content === false) return false;
         return [
             'tmp_name' => $filename,
             'name' => basename($filename),
@@ -283,7 +374,8 @@ Options -ExecCGI -Indexes';
             return self::move_temp_file($file, $path, $sanitize, $overwrite);
         }
         $filepath = $path . DIRECTORY_SEPARATOR . $filename;
-        if (rename($file['tmp_name'], $filepath)) {
+        // The caller handles and logs a failed move
+        if (@rename($file['tmp_name'], $filepath)) {
             return $filepath;
         } else {
             return false;
@@ -317,7 +409,7 @@ Options -ExecCGI -Indexes';
         if (count($transfer->getFiles()) > 1) {
 
             $files = array_slice($files, 1);
-            $variants = $path . DIRECTORY_SEPARATOR . VARIANTS_DIR;
+            $variants = $path . DIRECTORY_SEPARATOR . self::TRANSFER_VARIANTS_DIR;
             self::create_secure_directory($variants);
 
             foreach ($files as $file) {
@@ -334,8 +426,12 @@ Options -ExecCGI -Indexes';
     public static function get_files(string $path, string $pattern): array
     {
         $results = [];
-        $files = glob($path . DIRECTORY_SEPARATOR . $pattern);
+        $files = glob($path . DIRECTORY_SEPARATOR . $pattern) ?: [];
         foreach ($files as $file) {
+            // Skip folders, i.e. the variants folder inside a transfer folder
+            if (!is_file($file)) {
+                continue;
+            }
             $results[] = self::create_file_object($file);
         }
         return $results;
@@ -392,9 +488,10 @@ Options -ExecCGI -Indexes';
 
         $transfer = new Transfer($id);
         $path = $path . DIRECTORY_SEPARATOR . $id;
-        $file = self::get_file($path, '*.*');
+        // The pattern * does not match dot files like .htaccess, .metadata or the .patch.* chunks
+        $file = self::get_file($path, '*');
         $metadata = self::get_file($path, METADATA_FILENAME);
-        $variants = self::get_files($path . DIRECTORY_SEPARATOR . VARIANTS_DIR, '*.*');
+        $variants = self::get_files($path . DIRECTORY_SEPARATOR . self::TRANSFER_VARIANTS_DIR, '*');
         $transfer->restore($file, $variants, [], $metadata);
 
         return $transfer;
@@ -406,6 +503,11 @@ Options -ExecCGI -Indexes';
      */
     public static function get_post(string $entry)
     {
-        return isset($_FILES[$entry]) || isset($_POST[$entry]) ? new Post($entry) : false;
+        if (isset($_FILES[$entry])) {
+            return new Post($entry);
+        } elseif (isset($_POST[$entry])) {
+            return new Post($entry);
+        }
+        return false;
     }
 }

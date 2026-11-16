@@ -44,10 +44,12 @@ class AjaxUploadRemoveHook extends AjaxUploadHook
         }
 
         foreach ($this->getProperty('uid') as $uid) {
-            $files = $this->getUidValues($uid);
+            $files = $this->getUidValues($uid) ?: [];
             foreach ($files as $file) {
-                if (file_exists($targetPath . $file)) {
-                    unlink($targetPath . $file);
+                // Validate the file path for directory traversal, the file has to be inside the target path
+                $path = $this->ajaxupload->getContainedFilePath($targetPath, $file);
+                if ($path !== false) {
+                    unlink($path);
                 }
             }
         }

@@ -63,14 +63,16 @@ class Formit2AjaxUploadHook extends AjaxUploadHook
                 return false;
             }
             if (!count($_POST)) {
-                $files = $this->getUidValues($uid);
+                $files = $this->getUidValues($uid) ?: [];
                 $value = [];
                 foreach ($files as $file) {
-                    $transfer = new Transfer();
-                    $path = TRANSFER_DIR . DIRECTORY_SEPARATOR . $transfer->getId();
-                    FilePond::create_secure_directory($path);
-                    if (file_exists($targetPath . $file)) {
-                        if (copy($targetPath . $file, $path . DIRECTORY_SEPARATOR . basename($file))) {
+                    // The file has to be inside the target path
+                    $filePath = $this->ajaxupload->getContainedFilePath($targetPath, $file);
+                    if ($filePath !== false) {
+                        $transfer = new Transfer();
+                        $path = TRANSFER_DIR . DIRECTORY_SEPARATOR . $transfer->getId();
+                        FilePond::create_secure_directory($path);
+                        if (copy($filePath, $path . DIRECTORY_SEPARATOR . basename($filePath))) {
                             $value[] = $transfer->getId();
                         }
                     } else {
@@ -78,8 +80,8 @@ class Formit2AjaxUploadHook extends AjaxUploadHook
                     }
                 }
 
+                // FormIt sets the fi. placeholders with the hook values
                 $this->setUidValues($uid, $value);
-                $this->modx->setPlaceholder($this->getProperty('placeholderPrefix') . $uid, $value);
             }
         }
         return true;

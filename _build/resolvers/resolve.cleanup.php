@@ -146,6 +146,29 @@ switch ($options[xPDOTransport::PACKAGE_ACTION]) {
             ];
             cleanupFolders($modx, $corePath, $assetsPath, $cleanup, 'AjaxUpload', '2.0.0');
         }
+        if ($oldPackage && $oldPackage->compareVersion('2.2.0', '>')) {
+            // The cache moved from the web accessible assets folder to the ajaxupload.cache_path system setting
+            // (default: {core_path}cache/ajaxupload/). The old cache folder only contains temporary uploads.
+            // It is not removed, if the system setting still points to it.
+            $legacyCachePath = $assetsPath . 'components/ajaxupload/cache';
+            $cachePath = str_replace(
+                ['{core_path}', '{base_path}', '{assets_path}'],
+                [$corePath, $modx->getOption('base_path', null, MODX_BASE_PATH), $assetsPath],
+                (string)$modx->getOption('ajaxupload.cache_path', null, '')
+            );
+            if ($cachePath !== '' && strpos($cachePath, '/') !== 0 && !preg_match('/^[A-Za-z]:[\\\\\/]/', $cachePath)) {
+                // A relative path is relative to the MODX assets path (like in AjaxUpload::relativeToAbsolutePath)
+                $cachePath = $assetsPath . $cachePath;
+            }
+            if (rtrim($cachePath, '/\\') !== rtrim($legacyCachePath, '/\\')) {
+                $cleanup = [
+                    'assets' => [
+                        'components/ajaxupload/cache',
+                    ]
+                ];
+                cleanupFolders($modx, $corePath, $assetsPath, $cleanup, 'AjaxUpload', '2.2.0');
+            }
+        }
 
         $success = true;
         break;

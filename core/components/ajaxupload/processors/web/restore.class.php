@@ -16,18 +16,21 @@ class AjaxUploadRestoreProcessor extends FilePondProcessor
         // Check the file id
         $id = $this->getProperty('id');
         if (empty($id) || !FilePond::is_valid_transfer_id($id)) {
-            return $this->filePondFailure();
+            $this->filePondFailure();
         }
 
         // Create transfer wrapper around upload
         $transfer = FilePond::get_transfer(TRANSFER_DIR, $id);
+        if (!$transfer) {
+            $this->filePondFailure('', 404);
+        }
 
         // Get the temp file content
         $files = $transfer->getFiles();
 
         // No file returned
-        if ($files !== null && count($files) === 0) {
-            return $this->filePondFailure('',404);
+        if (empty($files) || empty($files[0])) {
+            $this->filePondFailure('', 404);
         }
 
         // Return file

@@ -1,7 +1,7 @@
 # AjaxUpload
 
 AjaxUpload is an extra package for MODx Revolution. It displays an upload area
-with [pqinoa/filepond](https://github.com/pqina/filepond) for uploading multiple
+with [pqina/filepond](https://github.com/pqina/filepond) for uploading multiple
 files. The upload queue can be filled and saved by Formit hooks. The uploaded
 files can be attached to the FormIt mails and deleted after the form submission.
 
@@ -13,8 +13,9 @@ files can be attached to the FormIt mails and deleted after the form submission.
 ### Features
 
 * Generate an upload area for uploading multiple files. 
-* Uploaded files gets random filenames to avoid hotlinking uploaded not
-  published files.
+* Uploaded files are stored in a cache folder, that is not accessible by the
+  web server, until the form is submitted. Then they are saved with their
+  original filename (optionally sanitized) in the target folder.
 * FormIt hooks to prefill the upload queue, read the upload queue after form
   submission, attach the uploaded files to FormIt mails and delete them afer
   the form submission.

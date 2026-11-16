@@ -4,10 +4,13 @@ namespace TreehillStudio\AjaxUpload\FilePond\Helper;
 
 class UniqueIdDispenser
 {
-    private static int $counter = 0;
-
+    /**
+     * Create a random, not guessable transfer id (32 hexadecimal characters)
+     *
+     * @return string
+     */
     public static function dispense(): string
     {
-        return md5(uniqid(self::$counter++, true));
+        return bin2hex(random_bytes(16));
     }
 }

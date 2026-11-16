@@ -8,6 +8,8 @@
 
 namespace TreehillStudio\AjaxUpload\Snippets;
 
+use xPDO;
+
 /**
  * Class Hook
  */
@@ -22,16 +24,27 @@ abstract class AjaxUploadHook extends Hook
     protected function getUidValues($uid)
     {
         $value = $this->hook->getValue($uid);
-        switch ($this->getProperty('fieldformat')) {
-            case 'json' :
-                $values = json_decode($value, true);
-                break;
-            case 'csv':
-            default :
-                $values = ($value) ? explode(',', $value) : [];
-                break;
+        if (is_array($value)) {
+            // The raw posted field value contains the transfer ids of the not yet saved uploads. The AjaxUpload2Formit
+            // hook has to be the first AjaxUpload hook after a POST, it replaces the transfer ids with the saved files.
+            $hookName = preg_replace('/Hook$/', '', (new \ReflectionClass($this))->getShortName());
+            $this->modx->log(xPDO::LOG_LEVEL_ERROR, 'The ' . $hookName . ' hook runs before the AjaxUpload2Formit hook. The AjaxUpload2Formit hook has to be the first AjaxUpload hook in the FormIt hooks property.', '', 'AjaxUpload');
+            $values = [];
+        } else {
+            switch ($this->getProperty('fieldformat')) {
+                case 'json' :
+                    $values = (is_string($value) && $value !== '') ? json_decode($value, true) : [];
+                    break;
+                case 'csv':
+                default :
+                    $values = (is_string($value) && $value !== '') ? explode(',', $value) : [];
+                    break;
+            }
         }
-        return $values;
+        // Only keep non-empty strings
+        return is_array($values) ? array_values(array_filter($values, function ($v) {
+            return is_string($v) && trim($v) !== '';
+        })) : [];
     }
 
     /**

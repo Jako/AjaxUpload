@@ -2,3 +2,22 @@
 
 @use '../../../node_modules/filepond/dist/filepond.css';
 @use '../../../node_modules/filepond-plugin-image-preview/dist/filepond-plugin-image-preview.css';
+
+/* Message below the upload area: the messages of the script chunk (i.e. when more files than maxFiles are
+   selected) and the errors of the FormIt hooks for this upload queue */
+.filepond-warning {
+  /* FilePond adds a bottom margin of 1em to the upload area */
+  margin: -0.5em 0 1em;
+  padding: 0.5em 1em;
+  border-radius: 0.5em;
+  /* The color of FilePond's error state, the contrast to the white text is 4.6:1 */
+  background-color: #c44e47;
+  color: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
+  font-size: 0.875rem;
+  line-height: 1.5;
+
+  &[hidden] {
+    display: none;
+  }
+}

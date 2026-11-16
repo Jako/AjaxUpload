@@ -4,59 +4,112 @@
         FilePondPluginFileValidateSize,
         FilePondPluginImagePreview
     );
-    FilePond.create(document.querySelector('#filepond-[[+uid]]'), {
-        name: '[[+name]]',
-        server: {
-            url: '[[+connectorUrl]]',
-            process: '?uid=[[+uid]]&action=process',
-            patch: '?uid=[[+uid]]&action=patch',
-            revert: '?uid=[[+uid]]&action=revert',
-            fetch: '?uid=[[+uid]]&action=fetch',
-            restore: '?uid=[[+uid]]&action=restore&id=',
-            load: '?uid=[[+uid]]&action=load',
-        },
-        chunkUploads: true,
-        credits: [[+credits]],
-        acceptedFileTypes: [[+acceptedFileTypes]],
-        maxFiles: "[[+maxFiles]]",
-        maxFileSize: "[[+maxFileSize]]",
-        files: [[+files]],
-        labelIdle: '[[%ajaxupload.labelIdle? &topic=`web` &namespace=`ajaxupload`]]',
-        labelInvalidField: '[[%ajaxupload.labelInvalidField? &topic=`web` &namespace=`ajaxupload`]]',
-        labelFileWaitingForSize: '[[%ajaxupload.labelFileWaitingForSize? &topic=`web` &namespace=`ajaxupload`]]',
-        labelFileSizeNotAvailable: '[[%ajaxupload.labelFileSizeNotAvailable? &topic=`web` &namespace=`ajaxupload`]]',
-        labelFileLoading: '[[%ajaxupload.labelFileLoading? &topic=`web` &namespace=`ajaxupload`]]',
-        labelFileLoadError: '[[%ajaxupload.labelFileLoadError? &topic=`web` &namespace=`ajaxupload`]]',
-        labelFileProcessing: '[[%ajaxupload.labelFileProcessing? &topic=`web` &namespace=`ajaxupload`]]',
-        labelFileProcessingComplete: '[[%ajaxupload.labelFileProcessingComplete? &topic=`web` &namespace=`ajaxupload`]]',
-        labelFileProcessingAborted: '[[%ajaxupload.labelFileProcessingAborted? &topic=`web` &namespace=`ajaxupload`]]',
-        labelFileProcessingError: '[[%ajaxupload.labelFileProcessingError? &topic=`web` &namespace=`ajaxupload`]]',
-        labelFileProcessingRevertError: '[[%ajaxupload.labelFileProcessingRevertError? &topic=`web` &namespace=`ajaxupload`]]',
-        labelFileRemoveError: '[[%ajaxupload.labelFileRemoveError? &topic=`web` &namespace=`ajaxupload`]]',
-        labelTapToCancel: '[[%ajaxupload.labelTapToCancel? &topic=`web` &namespace=`ajaxupload`]]',
-        labelTapToRetry: '[[%ajaxupload.labelTapToRetry? &topic=`web` &namespace=`ajaxupload`]]',
-        labelTapToUndo: '[[%ajaxupload.labelTapToUndo? &topic=`web` &namespace=`ajaxupload`]]',
-        labelButtonRemoveItem: '[[%ajaxupload.labelButtonRemoveItem? &topic=`web` &namespace=`ajaxupload`]]',
-        labelButtonAbortItemLoad: '[[%ajaxupload.labelButtonAbortItemLoad? &topic=`web` &namespace=`ajaxupload`]]',
-        labelButtonRetryItemLoad: '[[%ajaxupload.labelButtonRetryItemLoad? &topic=`web` &namespace=`ajaxupload`]]',
-        labelButtonAbortItemProcessing: '[[%ajaxupload.labelButtonAbortItemProcessing? &topic=`web` &namespace=`ajaxupload`]]',
-        labelButtonUndoItemProcessing: '[[%ajaxupload.labelButtonUndoItemProcessing? &topic=`web` &namespace=`ajaxupload`]]',
-        labelButtonRetryItemProcessing: '[[%ajaxupload.labelButtonRetryItemProcessing? &topic=`web` &namespace=`ajaxupload`]]',
-        labelButtonProcessItem: '[[%ajaxupload.labelButtonProcessItem? &topic=`web` &namespace=`ajaxupload`]]',
-        labelMaxFileSizeExceeded: '[[%ajaxupload.labelMaxFileSizeExceeded? &topic=`web` &namespace=`ajaxupload`]]',
-        labelMaxFileSize: '[[%ajaxupload.labelMaxFileSize? &topic=`web` &namespace=`ajaxupload`]]',
-        labelMaxTotalFileSizeExceeded: '[[%ajaxupload.labelMaxTotalFileSizeExceeded? &topic=`web` &namespace=`ajaxupload`]]',
-        labelMaxTotalFileSize: '[[%ajaxupload.labelMaxTotalFileSize? &topic=`web` &namespace=`ajaxupload`]]',
-        labelFileTypeNotAllowed: '[[%ajaxupload.labelFileTypeNotAllowed? &topic=`web` &namespace=`ajaxupload`]]',
-        fileValidateTypeLabelExpectedTypes: '[[%ajaxupload.fileValidateTypeLabelExpectedTypes? &topic=`web` &namespace=`ajaxupload`]]',
-        imageValidateSizeLabelFormatError: '[[%ajaxupload.imageValidateSizeLabelFormatError? &topic=`web` &namespace=`ajaxupload`]]',
-        imageValidateSizeLabelImageSizeTooSmall: '[[%ajaxupload.imageValidateSizeLabelImageSizeTooSmall? &topic=`web` &namespace=`ajaxupload`]]',
-        imageValidateSizeLabelImageSizeTooBig: '[[%ajaxupload.imageValidateSizeLabelImageSizeTooBig? &topic=`web` &namespace=`ajaxupload`]]',
-        imageValidateSizeLabelExpectedMinSize: '[[%ajaxupload.imageValidateSizeLabelExpectedMinSize? &topic=`web` &namespace=`ajaxupload`]]',
-        imageValidateSizeLabelExpectedMaxSize: '[[%ajaxupload.imageValidateSizeLabelExpectedMaxSize? &topic=`web` &namespace=`ajaxupload`]]',
-        imageValidateSizeLabelImageResolutionTooLow: '[[%ajaxupload.imageValidateSizeLabelImageResolutionTooLow? &topic=`web` &namespace=`ajaxupload`]]',
-        imageValidateSizeLabelImageResolutionTooHigh: '[[%ajaxupload.imageValidateSizeLabelImageResolutionTooHigh? &topic=`web` &namespace=`ajaxupload`]]',
-        imageValidateSizeLabelExpectedMinResolution: '[[%ajaxupload.imageValidateSizeLabelExpectedMinResolution? &topic=`web` &namespace=`ajaxupload`]]',
-        imageValidateSizeLabelExpectedMaxResolution: '[[%ajaxupload.imageValidateSizeLabelExpectedMaxResolution? &topic=`web` &namespace=`ajaxupload`]]'
-    });
+    (function () {
+        // FilePond rejects the whole selection without a message, if it exceeds the maxFiles option. Because of
+        // that, maxFiles is not passed to FilePond: the files that fit are added, for the others a message is shown.
+        var maxFiles = parseInt('[[+maxFiles]]', 10) || 0;
+        var acceptedFiles = {};
+        var uploadInProgress = [[+uploadInProgress]];
+        var labels = [[+labels]];
+        // The connector sends an error code in the response body, when it rejects a file. It is shown with the
+        // according FilePond label, otherwise the generic error label is shown.
+        var errorMessages = {
+            fileType: labels.labelFileTypeNotAllowed,
+            fileSize: labels.labelMaxFileSizeExceeded
+        };
+        var serverError = function (response) {
+            return (typeof response === 'string' && Object.prototype.hasOwnProperty.call(errorMessages, response)) ? response : null;
+        };
+        var errorLabel = function (label) {
+            return function (error) {
+                return (error && serverError(error.body)) ? errorMessages[error.body] : label;
+            };
+        };
+        var input = document.querySelector('#filepond-[[+uid]]');
+        // FilePond replaces the input element, so the form has to be found before FilePond is created
+        var form = input ? input.closest('form') : null;
+        var warning = document.getElementById('filepond-warning-[[+uid]]');
+        var showWarning = function (message) {
+            if (warning) {
+                warning.textContent = message;
+                warning.hidden = !message;
+            }
+        };
+        var pond = FilePond.create(input, Object.assign({
+            name: '[[+name]]',
+            server: {
+                url: '[[+connectorUrl]]',
+                process: {
+                    url: '?uid=[[+uid]]&token=[[+token]]&action=process',
+                    onerror: serverError
+                },
+                patch: {
+                    url: '?uid=[[+uid]]&token=[[+token]]&action=patch&id=',
+                    onerror: serverError
+                },
+                revert: '?uid=[[+uid]]&token=[[+token]]&action=revert',
+                fetch: {
+                    url: '?uid=[[+uid]]&token=[[+token]]&action=fetch&url=',
+                    onerror: serverError
+                },
+                restore: '?uid=[[+uid]]&token=[[+token]]&action=restore&id=',
+                load: '?uid=[[+uid]]&token=[[+token]]&action=load&ref=',
+            },
+            chunkUploads: true,
+            credits: [[+credits]],
+            acceptedFileTypes: [[+acceptedFileTypes]],
+            maxFileSize: "[[+maxFileSize]]",
+            files: [[+files]],
+            beforeAddFile: function (item) {
+                // Called for each file (also the restored ones) after it is loaded, false removes the file
+                if (maxFiles > 0 && Object.keys(acceptedFiles).length >= maxFiles) {
+                    showWarning([[+maxFilesExceeded]]);
+                    return false;
+                }
+                acceptedFiles[item.id] = true;
+                return true;
+            },
+            onwarning: function (error) {
+                // FilePond still throws this warning, if multiple files are dropped on an upload area without
+                // the multiple attribute
+                if (error && error.body === 'Max files') {
+                    showWarning([[+maxFilesExceeded]]);
+                }
+            },
+            onremovefile: function (error, file) {
+                // Only the removal of an accepted file frees a place in the upload queue
+                if (file && acceptedFiles[file.id]) {
+                    delete acceptedFiles[file.id];
+                    showWarning('');
+                }
+            },
+            onprocessfiles: function () {
+                // All files are uploaded, the form can be submitted now
+                if (warning && warning.textContent === uploadInProgress) {
+                    showWarning('');
+                }
+            }
+        }, labels, {
+            labelFileProcessingError: errorLabel(labels.labelFileProcessingError),
+            labelFileLoadError: errorLabel(labels.labelFileLoadError)
+        }));
+        // A file that is still uploading (or waiting for the upload) has no transfer id in the form yet. The form
+        // would be submitted without that file, so the submission is blocked until all uploads are finished.
+        if (form) {
+            form.addEventListener('submit', function (event) {
+                var busy = pond.getFiles().some(function (file) {
+                    return [
+                        FilePond.FileStatus.INIT,
+                        FilePond.FileStatus.LOADING,
+                        FilePond.FileStatus.PROCESSING_QUEUED,
+                        FilePond.FileStatus.PROCESSING
+                    ].indexOf(file.status) !== -1;
+                });
+                if (busy) {
+                    event.preventDefault();
+                    showWarning(uploadInProgress);
+                }
+            });
+        }
+    })();
 </script>

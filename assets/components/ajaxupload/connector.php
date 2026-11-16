@@ -22,7 +22,7 @@ $ajaxupload = $modx->getService('ajaxupload', 'AjaxUpload', $corePath . 'model/a
 ]);
 
 // Restrict action to web processors
-$_REQUEST['action'] = 'web/' . $_REQUEST['action'];
+$_REQUEST['action'] = 'web/' . (string)$modx->getOption('action', $_REQUEST, '');
 
 // Set HTTP_MODAUTH for web processors
 if (defined('MODX_REQP') && MODX_REQP === false) {

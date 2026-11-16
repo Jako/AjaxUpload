@@ -43,10 +43,14 @@ class AjaxUploadAttachmentsHook extends AjaxUploadHook
             $targetPath = $this->modx->getOption('assets_path');
         }
         foreach ($this->getProperty('uid') as $uid) {
-            $files = $this->getUidValues($uid);
+            $files = $this->getUidValues($uid) ?: [];
             $this->hook->modx->getService('mail', 'mail.modPHPMailer');
             foreach ($files as $file) {
-                $this->hook->modx->mail->mailer->AddAttachment($targetPath . $file);
+                // The file has to be inside the target path
+                $filePath = $this->ajaxupload->getContainedFilePath($targetPath, $file);
+                if ($filePath !== false) {
+                    $this->hook->modx->mail->mailer->AddAttachment($filePath);
+                }
             }
         }
         return true;

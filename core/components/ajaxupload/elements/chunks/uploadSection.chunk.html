@@ -1,4 +1,5 @@
 <div>
     <input id="filepond-[[+uid]]" class="filepond" type="file" multiple>
-    [[!+fi.error.[[+uid]]]]
+    <div id="filepond-warning-[[+uid]]" class="filepond-warning" role="alert" hidden></div>
+    [[!+fi.error.[[+uid]]:notempty=`<div class="filepond-warning" role="alert">[[!+fi.error.[[+uid]]]]</div>`]]
 </div>

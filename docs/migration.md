@@ -1,3 +1,37 @@
+## From 2.1.x to 2.2.x
+
+### Cache folder
+
+With version 2.2.0 the AjaxUpload cache folder has been moved out of the web
+accessible assets folder. The location is set with the new system setting
+`ajaxupload.cache_path`:
+
+| Version | Cache folder                              |
+|---------|-------------------------------------------|
+| 2.1.x   | `assets/components/ajaxupload/cache/`     |
+| 2.2.x   | `{core_path}cache/ajaxupload/` by default |
+
+During the update:
+
+- The system setting `ajaxupload.cache_path` is created with the default value
+  `{core_path}cache/ajaxupload/`.
+- The old cache folder `assets/components/ajaxupload/cache/` is removed. It only
+  contains temporary uploads. Uploads, that are not submitted with a form at the
+  time of the update, are lost and have to be uploaded again.
+- If you have already set `ajaxupload.cache_path` to the old cache folder, the
+  folder is not removed.
+
+After the update:
+
+- Make sure that PHP can write in the new cache folder. Otherwise the upload area
+  shows the message *Could not create the cache folder!*.
+- Make sure that the new cache folder is not accessible by the web server. See
+  [The cache folder](usage.md#the-cache-folder) for the recommended setup, the
+  protection rules for Apache and nginx and how to check the protection.
+- The nginx rule for `/assets/components/ajaxupload/cache` from the previous
+  documentation is not needed anymore. If the MODX core folder is located in the
+  webroot, you need a rule for the core folder instead.
+
 ## From 1.x to 2.x
 
 With version 2.x the javascript handling of the file upload has been changed

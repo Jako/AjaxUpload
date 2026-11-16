@@ -5,6 +5,52 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] - 2026-11-16
+
+### Added
+
+- Add the ajaxupload.cache_path system setting
+- Block the form submission while files are uploading
+- Show messages for too many files, rejected files and FormIt hook errors
+
+### Changed
+
+- Move the cache to {core_path}cache/ajaxupload/ (see [migration](https://jako.github.io/AjaxUpload/migration/))
+- The deniedExtensions property replaces the ajaxupload.denied_extensions system setting, the built-in denied extensions always apply
+- Show an error and keep the upload queue, when a file can't be saved, already exists or has expired
+- AjaxUpload2Formit has to be the first AjaxUpload hook
+- Update FilePond to 4.32.14
+
+### Security
+
+- Harden the file extension, MIME type and file size checks
+- Fix a reflected cross-site scripting with posted upload queue values
+- Send files to the client as attachment with the detected MIME type
+- Harden the remote fetch, use random transfer ids and restrict the hook file paths to the target path
+
+### Fixed
+
+- Fix chunked uploads, the remote fetch, the load endpoint and the AjaxUploadRemove hook
+- Fix filenames with non-ASCII characters or without extension
+- Fix the cache cleanup and the upload queue restore
+- Fix PHP errors and warnings, apostrophes in labels and broken upload forms after saving a resource
+
+## [2.1.0] - 2026-10-05 
+
+### Security
+
+- Harden the remote fetch URL validation
+- Harden the load file handling
+- Harden the MIME type test in the upload handling
+- Harden the AjaxUploadRemove hook
+- Add disallowed file extensions that an uploaded file cannot use [CVE-2026-95237](https://www.cve.org/CVERecord?id=CVE-2026-95237)
+
+The security issues were detected by Sosecure; Grim The Ripper Team by SOSECURE Thailand; Mr. Warathap Ratsameekomon
+
+### Fixed
+
+- Fix the snippet property parsing for all properties where the default value can be overridden by an empty value
+
 ## [2.0.6] - 2026-03-31
 
 ### Changed

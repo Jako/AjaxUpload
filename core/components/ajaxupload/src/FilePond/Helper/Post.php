@@ -23,7 +23,7 @@ class Post
             $this->format = 'FILE_OBJECTS';
         } elseif (isset($_POST[$entry])) {
             $this->values = $this->to_array($_POST[$entry]);
-            if (self::is_encoded_file($this->values[0])) {
+            if (self::is_encoded_file($this->values[0] ?? null)) {
                 $this->format = 'BASE64_ENCODED_FILE_OBJECTS';
             } else {
                 $this->format = 'TRANSFER_IDS';
@@ -62,7 +62,8 @@ class Post
      */
     public static function to_array($value): array
     {
-        if (is_array($value) && self::is_associative_array($value)) {
+        // A field posted with [] in the name (i.e. by FilePond) is already an array
+        if (is_array($value)) {
             return $value;
         }
         return isset($value) ? [$value] : [];
@@ -88,7 +89,8 @@ class Post
             }
             return $results;
         }
-        return self::to_array($value);
+        // A single file
+        return [$value];
     }
 
     /**
@@ -97,6 +99,9 @@ class Post
      */
     public static function is_encoded_file($value): bool
     {
+        if (!is_string($value)) {
+            return false;
+        }
         $data = @json_decode($value);
         return is_object($data);
     }
